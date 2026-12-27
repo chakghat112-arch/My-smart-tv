@@ -66,6 +66,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,6 +128,9 @@ fun VideoPlayerScreen(
     }
     val maxVolume = remember(audioManager) { audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1) }
 
+    val latestPlaybackItem by rememberUpdatedState(playbackItem)
+    val latestOnSaveProgress by rememberUpdatedState(onSaveProgress)
+
     var isFullscreen by remember { mutableStateOf(false) }
     var controlsVisible by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(true) }
@@ -155,6 +159,8 @@ fun VideoPlayerScreen(
     LaunchedEffect(playbackItem.streamUrl, playbackItem.contentId) {
         errorMessage = null
         isBuffering = true
+        currentPosMs = playbackItem.startPositionMs
+        durationMs = 0L
         val mediaItem = MediaItem.fromUri(playbackItem.streamUrl)
         exoPlayer.setMediaItem(mediaItem)
         exoPlayer.prepare()
@@ -197,7 +203,11 @@ fun VideoPlayerScreen(
         }
         exoPlayer.addListener(listener)
         onDispose {
-            onSaveProgress(playbackItem, exoPlayer.currentPosition.coerceAtLeast(0L), exoPlayer.duration.coerceAtLeast(0L))
+            latestOnSaveProgress(
+                latestPlaybackItem,
+                exoPlayer.currentPosition.coerceAtLeast(0L),
+                exoPlayer.duration.coerceAtLeast(0L)
+            )
             exoPlayer.removeListener(listener)
             exoPlayer.release()
         }
@@ -232,7 +242,7 @@ fun VideoPlayerScreen(
             durationMs = exoPlayer.duration.coerceAtLeast(0L)
             tick++
             if (tick % 10 == 0 && exoPlayer.isPlaying) {
-                onSaveProgress(playbackItem, currentPosMs, durationMs)
+                latestOnSaveProgress(latestPlaybackItem, currentPosMs, durationMs)
             }
             delay(1000L)
         }
@@ -258,7 +268,11 @@ fun VideoPlayerScreen(
         if (isFullscreen) {
             isFullscreen = false
         } else {
-            onSaveProgress(playbackItem, exoPlayer.currentPosition.coerceAtLeast(0L), exoPlayer.duration.coerceAtLeast(0L))
+            latestOnSaveProgress(
+                latestPlaybackItem,
+                exoPlayer.currentPosition.coerceAtLeast(0L),
+                exoPlayer.duration.coerceAtLeast(0L)
+            )
             onBack()
         }
     }

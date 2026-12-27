@@ -384,6 +384,7 @@ private fun AdminCreateDialog(
     var numberField by remember { mutableStateOf("501") }
     var extraBadgeOrRating by remember { mutableStateOf(if (tab == AdminTab.BANNERS) "NEW" else "1080p HD") }
     var scopeDraft by remember { mutableStateOf(CategoryScope.CHANNEL.name) }
+    var validationError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -394,9 +395,16 @@ private fun AdminCreateDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                if (validationError != null) {
+                    Text(
+                        text = validationError.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LiveCrimson
+                    )
+                }
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it },
+                    onValueChange = { title = it; validationError = null },
                     label = { Text(if (tab == AdminTab.CATEGORIES) "Category Name" else "Title") },
                     singleLine = true
                 )
@@ -411,14 +419,14 @@ private fun AdminCreateDialog(
                     AdminTab.CHANNELS -> {
                         OutlinedTextField(value = numberField, onValueChange = { numberField = it }, label = { Text("Channel Number") }, singleLine = true)
                         OutlinedTextField(value = categoryOrGenre, onValueChange = { categoryOrGenre = it }, label = { Text("Category (News/Sports/Music...)") }, singleLine = true)
-                        OutlinedTextField(value = streamUrl, onValueChange = { streamUrl = it }, label = { Text("HTTPS Stream URL") })
+                        OutlinedTextField(value = streamUrl, onValueChange = { streamUrl = it; validationError = null }, label = { Text("HTTPS Stream URL") })
                         OutlinedTextField(value = extraBadgeOrRating, onValueChange = { extraBadgeOrRating = it }, label = { Text("Quality Label") }, singleLine = true)
                         OutlinedTextField(value = thumbnailKey, onValueChange = { thumbnailKey = it }, label = { Text("Artwork Key (cosmos/cyber/ocean/sports or https://)") }, singleLine = true)
                     }
                     AdminTab.MOVIES -> {
                         OutlinedTextField(value = categoryOrGenre, onValueChange = { categoryOrGenre = it }, label = { Text("Genre") }, singleLine = true)
                         OutlinedTextField(value = numberField, onValueChange = { numberField = it }, label = { Text("Release Year") }, singleLine = true)
-                        OutlinedTextField(value = streamUrl, onValueChange = { streamUrl = it }, label = { Text("HTTPS Stream URL") })
+                        OutlinedTextField(value = streamUrl, onValueChange = { streamUrl = it; validationError = null }, label = { Text("HTTPS Stream URL") })
                         OutlinedTextField(value = extraBadgeOrRating, onValueChange = { extraBadgeOrRating = it }, label = { Text("Quality Label") }, singleLine = true)
                         OutlinedTextField(value = thumbnailKey, onValueChange = { thumbnailKey = it }, label = { Text("Artwork Key (cosmos/cyber/ocean/sports)") }, singleLine = true)
                     }
@@ -430,7 +438,7 @@ private fun AdminCreateDialog(
                     AdminTab.BANNERS -> {
                         OutlinedTextField(value = extraBadgeOrRating, onValueChange = { extraBadgeOrRating = it }, label = { Text("Badge Text") }, singleLine = true)
                         OutlinedTextField(value = numberField, onValueChange = { numberField = it }, label = { Text("Priority (0-100)") }, singleLine = true)
-                        OutlinedTextField(value = streamUrl, onValueChange = { streamUrl = it }, label = { Text("HTTPS Stream URL") })
+                        OutlinedTextField(value = streamUrl, onValueChange = { streamUrl = it; validationError = null }, label = { Text("HTTPS Stream URL") })
                         OutlinedTextField(value = thumbnailKey, onValueChange = { thumbnailKey = it }, label = { Text("Artwork Key (cosmos/cyber/ocean/sports)") }, singleLine = true)
                     }
                     AdminTab.CATEGORIES -> {
@@ -445,7 +453,16 @@ private fun AdminCreateDialog(
             Button(
                 onClick = {
                     val safeTitle = title.trim()
-                    if (safeTitle.isBlank()) return@Button
+                    if (safeTitle.isBlank()) {
+                        validationError = "Please enter a title or name."
+                        return@Button
+                    }
+                    val trimmedUrl = streamUrl.trim()
+                    val requiresUrl = tab == AdminTab.CHANNELS || tab == AdminTab.MOVIES || tab == AdminTab.BANNERS
+                    if (requiresUrl && !trimmedUrl.startsWith("https://")) {
+                        validationError = "Stream URL must start with https://"
+                        return@Button
+                    }
                     val num = numberField.toLongOrNull() ?: 1L
                     when (tab) {
                         AdminTab.CHANNELS -> onSaveChannel(
@@ -454,7 +471,7 @@ private fun AdminCreateDialog(
                                 number = num.coerceIn(1L, 9999L),
                                 category = categoryOrGenre.trim().ifBlank { "Entertainment" },
                                 description = subtitleOrDesc.trim(),
-                                streamUrl = streamUrl.trim(),
+                                streamUrl = trimmedUrl,
                                 thumbnailKey = thumbnailKey.trim().ifBlank { "sports" },
                                 qualityLabel = extraBadgeOrRating.trim().ifBlank { "1080p HD" },
                                 liveNow = true
@@ -469,7 +486,7 @@ private fun AdminCreateDialog(
                                 durationMinutes = 90L,
                                 rating = "PG-13",
                                 qualityLabel = extraBadgeOrRating.trim().ifBlank { "1080p HD" },
-                                streamUrl = streamUrl.trim(),
+                                streamUrl = trimmedUrl,
                                 thumbnailKey = thumbnailKey.trim().ifBlank { "cosmos" },
                                 featured = false,
                                 trending = true
@@ -494,7 +511,7 @@ private fun AdminCreateDialog(
                                 badge = extraBadgeOrRating.trim().ifBlank { "FEATURED" },
                                 contentType = ContentType.MOVIE.name,
                                 contentId = "custom_${safeTitle.lowercase().replace(" ", "_")}",
-                                streamUrl = streamUrl.trim(),
+                                streamUrl = trimmedUrl,
                                 thumbnailKey = thumbnailKey.trim().ifBlank { "cosmos" },
                                 priority = num.coerceIn(0L, 1000L),
                                 active = true

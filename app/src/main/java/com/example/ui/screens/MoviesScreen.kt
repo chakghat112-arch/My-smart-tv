@@ -93,7 +93,7 @@ fun MoviesScreen(
     val genres = remember(categories, movies) {
         val fromCats = categories.filter { it.scopeEnum == CategoryScope.MOVIE }.map { it.name }
         val fromMovies = movies.map { it.genre }.distinct()
-        listOf("All", "Watchlist") + (fromCats + fromMovies).distinct()
+        (listOf("All", "Watchlist") + fromCats + fromMovies).distinct()
     }
 
     val watchlistIds = remember(favorites) {

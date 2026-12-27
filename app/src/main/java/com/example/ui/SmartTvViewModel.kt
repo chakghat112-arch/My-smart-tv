@@ -22,6 +22,7 @@ import com.example.data.WatchHistoryEntry
 import com.example.data.WebSeries
 import com.example.data.unwrapFirestoreError
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +63,8 @@ class SmartTvViewModel(
 
     private val _episodesLoading = MutableStateFlow(false)
     val episodesLoading: StateFlow<Boolean> = _episodesLoading.asStateFlow()
+
+    private var episodesJob: Job? = null
 
     val userProfile: StateFlow<UiState<UserProfile?>> = repository.observeUserProfile(currentUserId)
         .asUiState("profile")
@@ -186,10 +189,11 @@ class SmartTvViewModel(
     }
 
     fun openSeriesDetails(series: WebSeries) {
+        episodesJob?.cancel()
         _selectedSeries.value = series
         _episodesLoading.value = true
         _seriesEpisodes.value = LicensedCatalogSeed.defaultEpisodes[series.id].orEmpty()
-        viewModelScope.launch {
+        episodesJob = viewModelScope.launch {
             repository.observeEpisodes(series.id)
                 .catch { error ->
                     val root = error.unwrapFirestoreError()
@@ -206,6 +210,8 @@ class SmartTvViewModel(
     }
 
     fun closeSeriesDetails() {
+        episodesJob?.cancel()
+        episodesJob = null
         _selectedSeries.value = null
     }
 

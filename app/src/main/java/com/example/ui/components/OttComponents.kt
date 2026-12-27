@@ -151,10 +151,10 @@ fun BrandLogoHeader(
 @Composable
 fun SectionHeader(
     title: String,
+    modifier: Modifier = Modifier,
     subtitle: String? = null,
     actionLabel: String? = null,
-    onActionClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onActionClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier
@@ -268,12 +268,12 @@ fun GradientPlayCard(
     title: String,
     meta: String,
     thumbnailKey: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     badge: String? = null,
     isLive: Boolean = false,
     progress: Float? = null,
-    cardWidth: Dp = 210.dp,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    cardWidth: Dp = 210.dp
 ) {
     val shape = RoundedCornerShape(14.dp)
     Column(

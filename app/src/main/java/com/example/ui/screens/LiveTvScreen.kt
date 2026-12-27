@@ -77,7 +77,7 @@ fun LiveTvScreen(
     val dynamicCats = remember(categories, channels) {
         val fromCats = categories.filter { it.scopeEnum == CategoryScope.CHANNEL }.map { it.name }
         val fromChannels = channels.map { it.category }.distinct()
-        listOf("All", "Favorites") + (fromCats + fromChannels).distinct()
+        (listOf("All", "Favorites") + fromCats + fromChannels).distinct()
     }
     var selectedCategory by remember { mutableStateOf("All") }
 

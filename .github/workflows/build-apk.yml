@@ -60,7 +60,7 @@ jobs:
           fi
 
       - name: Set up Gradle 9.3.1
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "9.3.1"
 
@@ -91,6 +91,40 @@ jobs:
             exit 1
           fi
           echo "Temporary debug keystore is ready."
+
+      - name: Configure Android SDK
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "::error::Android SDK directory not found at ${SDK_ROOT}."
+            exit 1
+          fi
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+
+          SDKMANAGER=""
+          if [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          elif command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          elif [ -d "${SDK_ROOT}/cmdline-tools" ]; then
+            SDKMANAGER="$(find "${SDK_ROOT}/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | sort | tail -n 1 || true)"
+          fi
+
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "::warning::sdkmanager not found; continuing with preinstalled Android SDK at ${SDK_ROOT}."
+          else
+            set +o pipefail
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+            set -o pipefail
+            if [ ! -d "${SDK_ROOT}/platforms/android-37.0" ] || [ ! -d "${SDK_ROOT}/build-tools/36.0.0" ]; then
+              "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
+            fi
+            if [ -d "${SDK_ROOT}/platforms/android-37.0" ] && [ ! -e "${SDK_ROOT}/platforms/android-37" ]; then
+              ln -s "${SDK_ROOT}/platforms/android-37.0" "${SDK_ROOT}/platforms/android-37" || true
+            fi
+          fi
 
       - name: Build debug APK
         run: gradle :app:assembleDebug --stacktrace --no-daemon
@@ -240,7 +274,10 @@ jobs:
           release_title="Debug APK Build #${GITHUB_RUN_NUMBER}"
 
           if [ "$RELEASE_OUTCOME" = "success" ]; then
-            release_url="$(gh release view "$release_tag" --json url --jq '.url')"
+            release_url="$(gh release view "$release_tag" --json url --jq '.url' 2>/dev/null || true)"
+            if [ -z "$release_url" ]; then
+              release_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${release_tag}"
+            fi
             echo "Release Tag: ${release_tag}"
             echo "Release Title: ${release_title}"
             echo "Release URL: ${release_url}"

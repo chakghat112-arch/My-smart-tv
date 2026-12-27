@@ -275,25 +275,35 @@ jobs:
 
           if [ "$RELEASE_OUTCOME" = "success" ]; then
             release_url="$(gh release view "$release_tag" --json url --jq '.url' 2>/dev/null || true)"
-            if [ -z "$release_url" ]; then
-              release_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${release_tag}"
-            fi
             echo "Release Tag: ${release_tag}"
             echo "Release Title: ${release_title}"
-            echo "Release URL: ${release_url}"
             echo "APK Asset Filename: ${ASSET_NAME}"
 
-            {
-              echo "### Debug APK Build & Release Summary"
-              echo ""
-              echo "- **Status:** Debug APK built, artifact uploaded, and GitHub Release published."
-              echo "- **Release Tag:** \`${release_tag}\`"
-              echo "- **Release Title:** ${release_title}"
-              echo "- **Release Page:** [Download from GitHub Releases](${release_url})"
-              echo "- **APK Asset Filename:** \`${ASSET_NAME}\`"
-              echo ""
-              echo "You can download \`${ASSET_NAME}\` directly from the **Assets** section of the release page above. The standard GitHub Actions artifact (\`app-debug-apk\`) is also available as a backup."
-            } >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$release_url" ]; then
+              echo "Release URL: ${release_url}"
+              {
+                echo "### Debug APK Build & Release Summary"
+                echo ""
+                echo "- **Status:** Debug APK built, artifact uploaded, and GitHub Release published."
+                echo "- **Release Tag:** \`${release_tag}\`"
+                echo "- **Release Title:** ${release_title}"
+                echo "- **Release Page:** [Download from GitHub Releases](${release_url})"
+                echo "- **APK Asset Filename:** \`${ASSET_NAME}\`"
+                echo ""
+                echo "You can download \`${ASSET_NAME}\` directly from the **Assets** section of the release page above. The standard GitHub Actions artifact (\`app-debug-apk\`) is also available as a backup."
+              } >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::Release was created, but gh release view did not return a URL."
+              {
+                echo "### Debug APK Build & Release Summary"
+                echo ""
+                echo "- **Status:** Debug APK built and artifact uploaded; release created (\`${release_tag}\`), but URL verification returned empty."
+                echo "- **Release Tag:** \`${release_tag}\`"
+                echo "- **Release Title:** ${release_title}"
+                echo "- **APK Asset Filename:** \`${ASSET_NAME}\`"
+                echo "- **Backup Artifact:** \`app-debug-apk\` remains available in this workflow run's Artifacts section."
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             echo "::warning::GitHub Release publishing failed or did not run (outcome: ${RELEASE_OUTCOME})."
             if [ "$VERIFY_OUTCOME" = "success" ] && [ "$UPLOAD_OUTCOME" = "success" ]; then

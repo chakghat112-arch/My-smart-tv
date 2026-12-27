@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Grants administrative privileges to manage catalog content, banners, categories, and users.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Verified email of the administrator" },
+        "grantedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when admin access was granted" }
+      },
+      "required": ["email", "grantedAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user account, subscription status, and role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email address" },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL" },
+        "subscriptionPlan": { "type": "string", "enum": ["FREE", "BASIC", "PREMIUM", "ULTRA_4K"] },
+        "subscriptionStatus": { "type": "string", "enum": ["ACTIVE", "PAUSED", "EXPIRED"] },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "email", "subscriptionPlan", "subscriptionStatus", "role", "createdAt", "updatedAt"]
+    },
+    "WatchHistoryEntry": {
+      "title": "Watch History Entry",
+      "description": "Tracks continue-watching position and recently watched items per user.",
+      "type": "object",
+      "properties": {
+        "contentId": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["MOVIE", "SERIES", "CHANNEL"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "positionMs": { "type": "integer" },
+        "durationMs": { "type": "integer" },
+        "seasonNumber": { "type": "integer" },
+        "episodeNumber": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentId", "contentType", "title", "thumbnailKey", "streamUrl", "positionMs", "durationMs", "updatedAt"]
+    },
+    "FavoriteItem": {
+      "title": "Favorite Item",
+      "description": "User's favorite live TV channels, watchlisted movies, and saved series.",
+      "type": "object",
+      "properties": {
+        "contentId": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["MOVIE", "SERIES", "CHANNEL"] },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentId", "contentType", "title", "category", "thumbnailKey", "createdAt"]
+    },
+    "TvChannel": {
+      "title": "Live TV Channel",
+      "description": "Legally licensed live TV stream managed via the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "number": { "type": "integer" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "qualityLabel": { "type": "string" },
+        "liveNow": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "number", "category", "description", "streamUrl", "thumbnailKey", "qualityLabel", "liveNow", "createdAt", "updatedAt"]
+    },
+    "Movie": {
+      "title": "Movie",
+      "description": "On-demand movie catalog item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "genre": { "type": "string" },
+        "releaseYear": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "rating": { "type": "string" },
+        "qualityLabel": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "subtitleUrl": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "genre", "releaseYear", "durationMinutes", "rating", "qualityLabel", "streamUrl", "thumbnailKey", "featured", "trending", "createdAt", "updatedAt"]
+    },
+    "WebSeries": {
+      "title": "Web Series",
+      "description": "Web series catalog entry containing seasons and episodes.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "genre": { "type": "string" },
+        "releaseYear": { "type": "integer" },
+        "rating": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "seasonsCount": { "type": "integer" },
+        "popular": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "genre", "releaseYear", "rating", "thumbnailKey", "seasonsCount", "popular", "createdAt", "updatedAt"]
+    },
+    "Episode": {
+      "title": "Series Episode",
+      "description": "Single episode within a web series season.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string" },
+        "seasonNumber": { "type": "integer" },
+        "episodeNumber": { "type": "integer" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "streamUrl": { "type": "string" },
+        "subtitleUrl": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seriesId", "seasonNumber", "episodeNumber", "title", "description", "durationMinutes", "streamUrl", "thumbnailKey", "createdAt", "updatedAt"]
+    },
+    "Banner": {
+      "title": "Featured Banner",
+      "description": "Home screen hero carousel banner.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "badge": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["MOVIE", "SERIES", "CHANNEL"] },
+        "contentId": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "priority": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subtitle", "badge", "contentType", "contentId", "streamUrl", "thumbnailKey", "priority", "active", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Content Category",
+      "description": "Dynamic category tags for channels, movies, and series.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "scope": { "type": "string", "enum": ["CHANNEL", "MOVIE", "SERIES"] },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "scope", "sortOrder", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role grants"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account profiles and subscription metadata"
+    },
+    "/users/{userId}/watchHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/WatchHistoryEntry" },
+      "description": "Per-user continue watching and watch history entries"
+    },
+    "/users/{userId}/favorites/{favId}": {
+      "schema": { "$ref": "#/entities/FavoriteItem" },
+      "description": "Per-user favorite channels, movies, and series watchlist"
+    },
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/TvChannel" },
+      "description": "Global Live TV channel catalog"
+    },
+    "/movies/{movieId}": {
+      "schema": { "$ref": "#/entities/Movie" },
+      "description": "Global movie catalog"
+    },
+    "/series/{seriesId}": {
+      "schema": { "$ref": "#/entities/WebSeries" },
+      "description": "Global web series catalog"
+    },
+    "/series/{seriesId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/Episode" },
+      "description": "Episodes belonging to a web series"
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Home hero carousel banners"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Dynamic categories managed by admins"
+    }
+  }
+}

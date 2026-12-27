@@ -1,0 +1,6 @@
+{
+  "name": "My Smart TV",
+  "description": "OTT streaming application for Live TV, Movies, and Web Series with Firebase backend and Admin Panel",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
